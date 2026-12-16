@@ -28,3 +28,5 @@ Thumbs.db
 # Python tools
 .pytest_cache/
 .mypy_cache/
+
+psd.txt
