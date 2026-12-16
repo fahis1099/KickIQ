@@ -43,11 +43,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 #DEBUG = True
 
 ALLOWED_HOSTS = [
-    "127.0.0.1",
-    "localhost",
-    "172.20.10.6",
+    host.strip()
+    for host in os.getenv(
+        "DJANGO_ALLOWED_HOSTS",
+        "127.0.0.1,localhost,172.20.10.6"
+    ).split(",")
+    if host.strip()
 ]
-
 
 # Application definition
 
@@ -110,19 +112,19 @@ WSGI_APPLICATION = 'config.wsgi.application'
 #         'PORT': '3306',
 #     }
 # }
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.mysql",
-        "NAME": os.getenv("DB_NAME", "kickiq"),
-        "USER": os.getenv("DB_USER"),
-        "PASSWORD": os.getenv("DB_PASSWORD"),
-        "HOST": os.getenv("DB_HOST", "localhost"),
-        "PORT": os.getenv("DB_PORT", "3306"),
-    }
+
+# Database configuration
+
+MYSQL_DATABASE = {
+    "ENGINE": "django.db.backends.mysql",
+    "NAME": os.getenv("DB_NAME", "kickiq"),
+    "USER": os.getenv("DB_USER"),
+    "PASSWORD": os.getenv("DB_PASSWORD"),
+    "HOST": os.getenv("DB_HOST", "localhost"),
+    "PORT": os.getenv("DB_PORT", "3306"),
 }
 
-
-DATABASES["supabase"] = {
+SUPABASE_DATABASE = {
     "ENGINE": "django.db.backends.postgresql",
     "NAME": os.getenv("SUPABASE_DB_NAME", "postgres"),
     "USER": os.getenv("SUPABASE_DB_USER"),
@@ -133,6 +135,20 @@ DATABASES["supabase"] = {
         "sslmode": "require",
     },
 }
+
+USE_SUPABASE = (
+    os.getenv("USE_SUPABASE", "False").lower() == "true"
+)
+
+DATABASES = {
+    "default": (
+        SUPABASE_DATABASE.copy()
+        if USE_SUPABASE
+        else MYSQL_DATABASE.copy()
+    ),
+    "supabase": SUPABASE_DATABASE.copy(),
+}
+
 
 
 # Password validation
@@ -169,7 +185,8 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 
 # Email
