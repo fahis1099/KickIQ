@@ -121,6 +121,20 @@ DATABASES = {
     }
 }
 
+
+DATABASES["supabase"] = {
+    "ENGINE": "django.db.backends.postgresql",
+    "NAME": os.getenv("SUPABASE_DB_NAME", "postgres"),
+    "USER": os.getenv("SUPABASE_DB_USER"),
+    "PASSWORD": os.getenv("SUPABASE_DB_PASSWORD"),
+    "HOST": os.getenv("SUPABASE_DB_HOST"),
+    "PORT": os.getenv("SUPABASE_DB_PORT", "5432"),
+    "OPTIONS": {
+        "sslmode": "require",
+    },
+}
+
+
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
