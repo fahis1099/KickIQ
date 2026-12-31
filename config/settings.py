@@ -49,6 +49,9 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+if "kickiq-6r03.onrender.com" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append("kickiq-6r03.onrender.com")
+
 # Application definition
 
 INSTALLED_APPS = [
