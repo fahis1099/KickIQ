@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 import os
+import mimetypes
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -20,12 +21,9 @@ load_dotenv(BASE_DIR / ".env")
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 
 if not SECRET_KEY:
-    raise ValueError("DJANGO_SECRET_KEY is missing from .env")
+    raise ValueError("DJANGO_SECRET_KEY environment variable is missing")
 
 DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() == "true"
-
-from pathlib import Path
-import mimetypes
 
 mimetypes.add_type("text/css", ".css", strict=True)
 
@@ -43,11 +41,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 #DEBUG = True
 
 ALLOWED_HOSTS = [
-    "127.0.0.1",
-    "localhost",
-    "172.20.10.6",
+    host.strip()
+    for host in os.getenv(
+        "DJANGO_ALLOWED_HOSTS",
+        "127.0.0.1,localhost,172.20.10.6"
+    ).split(",")
+    if host.strip()
 ]
-
 
 # Application definition
 
@@ -64,6 +64,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -110,19 +111,19 @@ WSGI_APPLICATION = 'config.wsgi.application'
 #         'PORT': '3306',
 #     }
 # }
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.mysql",
-        "NAME": os.getenv("DB_NAME", "kickiq"),
-        "USER": os.getenv("DB_USER"),
-        "PASSWORD": os.getenv("DB_PASSWORD"),
-        "HOST": os.getenv("DB_HOST", "localhost"),
-        "PORT": os.getenv("DB_PORT", "3306"),
-    }
+
+# Database configuration
+
+MYSQL_DATABASE = {
+    "ENGINE": "django.db.backends.mysql",
+    "NAME": os.getenv("DB_NAME", "kickiq"),
+    "USER": os.getenv("DB_USER"),
+    "PASSWORD": os.getenv("DB_PASSWORD"),
+    "HOST": os.getenv("DB_HOST", "localhost"),
+    "PORT": os.getenv("DB_PORT", "3306"),
 }
 
-
-DATABASES["supabase"] = {
+SUPABASE_DATABASE = {
     "ENGINE": "django.db.backends.postgresql",
     "NAME": os.getenv("SUPABASE_DB_NAME", "postgres"),
     "USER": os.getenv("SUPABASE_DB_USER"),
@@ -133,6 +134,20 @@ DATABASES["supabase"] = {
         "sslmode": "require",
     },
 }
+
+USE_SUPABASE = (
+    os.getenv("USE_SUPABASE", "False").lower() == "true"
+)
+
+DATABASES = {
+    "default": (
+        SUPABASE_DATABASE.copy()
+        if USE_SUPABASE
+        else MYSQL_DATABASE.copy()
+    ),
+    "supabase": SUPABASE_DATABASE.copy(),
+}
+
 
 
 # Password validation
@@ -169,7 +184,17 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 
 # Email
