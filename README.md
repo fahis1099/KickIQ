@@ -7,9 +7,16 @@ The project is built with Django and MySQL. It combines match-by-match player st
 
 > **Project status:** Academic/MCA mini-project. Model estimates are experimental decision-support outputs, not guaranteed match ratings or scouting decisions.
 
+## Live Demo
+
+**Try KickIQ:** [https://kickiq-6r03.onrender.com/](https://kickiq-6r03.onrender.com/)
+
+The application is hosted on Render. Availability may depend on the hosting service's current status.
+
 ---
 
 ## Contents
+- [Live Demo](#live-demo)
 - [Features](#features)
 - [Application Screenshots](#application-screenshots)
 - [Technology Stack](#technology-stack)
